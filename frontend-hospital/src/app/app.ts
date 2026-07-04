@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { TarifarioComponent } from './components/tarifario/tarifario';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet],
+  imports: [RouterOutlet, TarifarioComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
