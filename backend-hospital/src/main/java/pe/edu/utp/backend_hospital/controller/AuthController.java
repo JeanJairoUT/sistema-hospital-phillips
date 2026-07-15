@@ -40,7 +40,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> registrarAdminTemporal() {
         usuarioRepository.findByUsername("admin").ifPresent(u -> usuarioRepository.delete(u));
-        
+
         Rol adminRol = rolRepository.findByNombre("ROLE_ADMIN")
                 .orElseGet(() -> {
                     Rol nuevoRol = new Rol();
@@ -69,12 +69,9 @@ public class AuthController {
         System.out.println("Password recibido de Postman: [" + loginRequest.get("password") + "]");
 
         try {
-            Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                    loginRequest.get("username"),
-                    loginRequest.get("password")
-                )
-            );
+            Authentication authentication = this.authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(loginRequest.get("username"),
+                            loginRequest.get("password")));
 
             System.out.println("¡Autenticación exitosa en Spring Security para: " + authentication.getName() + "!");
 
@@ -84,9 +81,9 @@ public class AuthController {
             Map<String, Object> response = new HashMap<>();
             response.put("token", jwt);
             response.put("type", "Bearer");
-            
+
             return ResponseEntity.ok(response);
-            
+
         } catch (BadCredentialsException e) {
             System.out.println("❌ ERROR: Contraseña incorrecta según el PasswordEncoder");
             Map<String, String> errorResponse = new HashMap<>();

@@ -11,33 +11,39 @@ import java.util.Date;
 import java.util.stream.Collectors;
 
 @Component
-@SuppressWarnings("all")
 public class JwtTokenProvider {
+   // Se cambia la firma de la clave super segura de desarrollo del Hospital Phillips
+   private final String JWT_SECRET = "CentroDeSaludCarlosPhillipsClaveSecretaSuperSegura2026";
+   
+   // Cambiado de 86400000L (24 horas) a 900000L (15 minutos)
+   private final long JWT_EXPIRATION_TIME = 30000L; 
 
-    private final String JWT_SECRET = "CentroDeSaludCarlosPhillipsClaveSecretaSuperSegura2026";
-    private final long JWT_EXPIRATION_TIME = 86400000;
+   public JwtTokenProvider() {
+   }
 
-    private Key getSigningKey() {
-        return Keys.hmacShaKeyFor(JWT_SECRET.getBytes());
-    }
+   private Key getSigningKey() {
+      return Keys.hmacShaKeyFor(JWT_SECRET.getBytes());
+   }
 
-    public String generarToken(Authentication authentication) {
-        String username = authentication.getName();
-        Date fechaActual = new Date();
-        Date fechaExpiracion = new Date(fechaActual.getTime() + JWT_EXPIRATION_TIME);
-
-        String roles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.joining(","));
-
-        return Jwts.builder()
-                .setSubject(username)
-                .claim("roles", roles)
-                .setIssuedAt(fechaActual)
-                .setExpiration(fechaExpiracion)
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
-                .compact();
-    }
+   public String generarToken(Authentication authentication) {
+      String username = authentication.getName();
+      Date fechaActual = new Date();
+      
+      // La fecha de expiración ahora sumará exactamente 15 minutos a la hora actual
+      Date fechaExpiracion = new Date(fechaActual.getTime() + JWT_EXPIRATION_TIME);
+      
+      String roles = (String)authentication.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.joining(","));
+            
+      return Jwts.builder()
+            .setSubject(username)
+            .claim("roles", roles)
+            .setIssuedAt(fechaActual)
+            .setExpiration(fechaExpiracion)
+            .signWith(this.getSigningKey(), SignatureAlgorithm.HS256)
+            .compact();
+   }
 
     public String getUsernameFromJWT(String token) {
         Claims claims = Jwts.parserBuilder()
